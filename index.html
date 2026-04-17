@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guzel Touch</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:Arial;
+background:#0b2a3a;
+overflow:hidden;
+color:white;
+position:relative;
+}
+
+body::before{
+content:"";
+position:absolute;
+inset:0;
+background:url("stars.png");
+opacity:0.25;
+z-index:0;
+}
+
+.card{
+width:92%;
+max-width:360px;
+padding:20px;
+border-radius:22px;
+text-align:center;
+position:relative;
+z-index:2;
+
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(12px);
+background-size:cover;
+background-position:center;
+
+box-shadow:0 0 25px rgba(0,255,255,0.15);
+
+opacity:0;
+transform:scale(0.85) translateY(20px);
+animation:enter 0.6s ease forwards;
+}
+
+.card::before{
+content:"";
+position:absolute;
+inset:0;
+border-radius:22px;
+background:rgba(0,0,0,0.35);
+z-index:0;
+}
+
+.card > *{
+position:relative;
+z-index:1;
+}
+
+@keyframes enter{
+to{opacity:1;transform:scale(1) translateY(0);}
+}
+
+.logo{
+width:90px;
+height:90px;
+border-radius:50%;
+object-fit:cover;
+box-shadow:0 0 15px gold;
+margin-bottom:10px;
+}
+
+/* ===== ITEMS ===== */
+.item{
+display:flex;
+align-items:center;
+gap:12px;
+margin:10px 0;
+padding:12px;
+border-radius:14px;
+cursor:pointer;
+
+background:rgba(255,255,255,0.06);
+
+/* نيون احترافي */
+box-shadow:
+0 0 8px rgba(255, 255, 255, 0.25),
+0 0 18px rgba(255, 255, 255, 0.15);
+
+transition:0.25s;
+}
+
+.item:hover{
+transform:scale(1.03);
+box-shadow:
+0 0 12px rgb(255, 255, 255),
+0 0 25px rgba(255, 255, 255, 0.6);
+}
+
+.item i{font-size:20px;}
+
+@media(max-width:480px){
+.card{transform:scale(0.92);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<img id="logoImg" class="logo">
+<h2>Guzel Touch</h2>
+
+<div class="item" onclick="go(data.facebook)">
+<i class="fab fa-facebook"></i>
+<span id="fbName"></span>
+</div>
+
+<div class="item" onclick="go(data.instagram)">
+<i class="fab fa-instagram"></i>
+<span id="igName"></span>
+</div>
+
+<div class="item" onclick="go(data.tiktok)">
+<i class="fab fa-tiktok"></i>
+<span id="ttName"></span>
+</div>
+
+<div class="item" onclick="go(data.whatsapp)">
+<i class="fab fa-whatsapp"></i>
+<span id="waName"></span>
+</div>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("siteData")) || {};
+
+fbName.innerText = data.fbName || "Facebook";
+igName.innerText = data.igName || "Instagram";
+ttName.innerText = data.ttName || "TikTok";
+waName.innerText = data.waName || "WhatsApp";
+
+function go(link){
+if(link) window.open(link,"_blank");
+}
+
+document.getElementById("logoImg").src =
+localStorage.getItem("logo") || "logo.png";
+
+let bg = localStorage.getItem("bg");
+if(bg){
+document.body.style.backgroundImage = "url("+bg+")";
+document.body.style.backgroundSize="cover";
+document.body.style.backgroundPosition="center";
+}
+
+let cardBg = localStorage.getItem("cardBg");
+if(cardBg){
+document.querySelector(".card").style.backgroundImage="url("+cardBg+")";
+}
+
+</script>
+
+</body>
+</html>

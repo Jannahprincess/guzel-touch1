@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Panel</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b2a3a;
+color:white;
+display:flex;
+justify-content:center;
+}
+
+.container{
+width:95%;
+max-width:520px;
+padding:15px;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+/* scroll fix */
+html,body{
+height:100%;
+overflow:auto;
+}
+
+/* CARD SYSTEM */
+.card{
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(10px);
+border-radius:18px;
+padding:15px;
+box-shadow:0 0 15px rgba(0,255,255,0.15);
+}
+
+h3{
+margin:10px 0;
+color:#00ffff;
+font-size:14px;
+letter-spacing:1px;
+}
+
+/* INPUTS */
+label{
+font-size:12px;
+opacity:0.8;
+display:block;
+margin-top:8px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:4px;
+border-radius:10px;
+border:none;
+outline:none;
+}
+
+/* BUTTON */
+button{
+margin-top:10px;
+padding:10px;
+border:none;
+border-radius:10px;
+background:cyan;
+cursor:pointer;
+}
+
+/* IMAGES */
+img{
+max-width:100%;
+display:none;
+margin-top:10px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" style="
+position:fixed;inset:0;
+background:black;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:9999;
+">
+
+<h3>Enter Password</h3>
+<input type="password" id="pass">
+<button onclick="check()">Login</button>
+
+</div>
+
+<div class="container">
+
+<!-- LINKS CARD -->
+<div class="card">
+<h3>FACEBOOK</h3>
+
+<label>Facebook Link</label>
+<input id="fb">
+
+<label>Facebook Name</label>
+<input id="fbN">
+</div>
+
+<div class="card">
+<h3>INSTAGRAM</h3>
+
+<label>Instagram Link</label>
+<input id="ig">
+
+<label>Instagram Name</label>
+<input id="igN">
+</div>
+
+<div class="card">
+<h3>TIKTOK</h3>
+
+<label>Tiktok Link</label>
+<input id="tt">
+
+<label>Tiktok Name</label>
+<input id="ttN">
+</div>
+
+<div class="card">
+<h3>WHATSAPP</h3>
+
+<label>WhatsApp Link</label>
+<input id="wa">
+
+<label>WhatsApp Name</label>
+<input id="waN">
+</div>
+
+<!-- LOGO -->
+<div class="card">
+<h3>LOGO</h3>
+
+<input type="file" id="logoFile">
+<img id="logoPreview">
+<button onclick="cropLogo()">Crop Logo</button>
+</div>
+
+<!-- BACKGROUND -->
+<div class="card">
+<h3>BACKGROUND</h3>
+
+<input type="file" id="bgFile">
+<img id="bgPreview">
+<button onclick="cropBg()">Crop Background</button>
+</div>
+
+<!-- CARD BG -->
+<div class="card">
+<h3>CARD BACKGROUND</h3>
+
+<input type="file" id="cardFile">
+<img id="cardPreview">
+<button onclick="cropCard()">Crop Card BG</button>
+</div>
+
+<div class="card">
+<button onclick="save()">SAVE ALL</button>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+
+/* LOGIN */
+function check(){
+if(pass.value==="Guzel touch 2026"){
+loginBox.style.display="none";
+}
+}
+
+/* LOAD */
+let data = JSON.parse(localStorage.getItem("siteData")) || {};
+
+fb.value=data.facebook||"";
+ig.value=data.instagram||"";
+tt.value=data.tiktok||"";
+wa.value=data.whatsapp||"";
+
+fbN.value=data.fbName||"";
+igN.value=data.igName||"";
+ttN.value=data.ttName||"";
+waN.value=data.waName||"";
+
+/* SAVE */
+function save(){
+let newData={
+facebook:fb.value,
+instagram:ig.value,
+tiktok:tt.value,
+whatsapp:wa.value,
+fbName:fbN.value,
+igName:igN.value,
+ttName:ttN.value,
+waName:waN.value
+};
+
+localStorage.setItem("siteData",JSON.stringify(newData));
+alert("Saved");
+}
+
+/* CROPPERS */
+let logoCropper,bgCropper,cardCropper;
+
+function setupCropper(input,preview,callback){
+input.onchange=function(e){
+let file=e.target.files[0];
+let reader=new FileReader();
+
+reader.onload=function(ev){
+preview.src=ev.target.result;
+preview.style.display="block";
+
+setTimeout(()=>{
+callback(preview);
+},100);
+};
+
+reader.readAsDataURL(file);
+};
+}
+
+/* LOGO */
+setupCropper(logoFile,logoPreview,(img)=>{
+if(logoCropper) logoCropper.destroy();
+logoCropper=new Cropper(img,{aspectRatio:1,viewMode:2});
+});
+
+function cropLogo(){
+localStorage.setItem("logo",
+logoCropper.getCroppedCanvas({width:250,height:250}).toDataURL()
+);
+alert("Logo saved");
+}
+
+/* BG */
+setupCropper(bgFile,bgPreview,(img)=>{
+if(bgCropper) bgCropper.destroy();
+bgCropper=new Cropper(img,{aspectRatio:16/9,viewMode:2});
+});
+
+function cropBg(){
+localStorage.setItem("bg",
+bgCropper.getCroppedCanvas({width:1600,height:900}).toDataURL()
+);
+alert("Background saved");
+}
+
+/* CARD BG */
+setupCropper(cardFile,cardPreview,(img)=>{
+if(cardCropper) cardCropper.destroy();
+cardCropper=new Cropper(img,{aspectRatio:1,viewMode:2});
+});
+
+function cropCard(){
+localStorage.setItem("cardBg",
+cardCropper.getCroppedCanvas({width:1200,height:1200}).toDataURL()
+);
+alert("Card background saved");
+}
+
+</script>
+
+</body>
+</html>
